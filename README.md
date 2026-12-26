@@ -10,8 +10,8 @@ A Mac app that moves files into folders by the start of their name. `CI&AI_notes
 
    | Field | What it is | Example |
    |---|---|---|
-   | Directory | The folder matching files go into. It is created inside the root folder if it doesn't exist. | `CI&AI` |
-   | Prefix | What the filename starts with. | `CI&AI_` |
+   | Directory | The folder matching files go into. It is created inside the root folder if it doesn't exist. | `TEST` |
+   | Prefix | What the filename starts with. | `TEST_` |
 
 4. Click **Start**. If matching files are already there, mew lists them first:
    - **Move and Start** sorts them, then watches for new files.
@@ -25,7 +25,7 @@ Each rule has a switch to turn it off, plus **Edit** and **Remove**. Removing a 
 
 ### How it decides
 
-- Upper and lower case matter: `mmai_` is not `MMAI_`.
+- Upper and lower case matter: `test_` is not `TEST_`.
 - If several prefixes match, the longest one wins.
 - If the name is already taken, the new file becomes `name (2).pdf`. Nothing is overwritten.
 - Only files directly inside the root folder are sorted, not files in its subfolders.
