@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Tests, builds and packages build/mew.app
-#   --skip-tests   leaves the tests out      --install   also puts it in /Applications
+#   --skip-tests   leaves the tests out      --install   moves it to /Applications
 set -euo pipefail
 cd "${0:A:h}"
 [[ " $* " == *" --skip-tests "* ]] || swift test
@@ -14,5 +14,5 @@ codesign --force --sign - "$app"
 echo "Built $PWD/$app"
 if [[ " $* " == *" --install "* ]]; then
   if pgrep -f "/Applications/mew.app/" > /dev/null; then echo "Quit mew first, then run this again."; exit 1; fi
-  rm -rf /Applications/mew.app; ditto "$app" /Applications/mew.app; echo "Installed /Applications/mew.app"
+  rm -rf /Applications/mew.app; mv "$app" /Applications/mew.app; rmdir build 2>/dev/null || true; echo "Installed /Applications/mew.app"
 fi

@@ -2,6 +2,18 @@
 
 A Mac app that moves files into folders by the start of their name. `TEST_notes.pdf` goes to `TEST/`.
 
+## Installing
+
+You need a Mac with macOS 14 or later, and Xcode.
+
+```
+git clone https://github.com/pooprism12/file-sorter.git
+cd file-sorter
+./build.sh --install
+```
+
+Then open **mew** from Applications.
+
 ## How to use it
 
 1. Open **mew** from Applications.
@@ -62,7 +74,15 @@ Quit mew, then run this in the project folder to see your changes:
 ./build.sh --install
 ```
 
-It runs the tests, builds `build/mew.app` and replaces the copy in Applications. Leave out `--install` to only build. Add `--skip-tests` when you only changed the look.
+It runs the tests, builds mew and moves it to Applications, replacing the old version. Leave out `--install` to only build `build/mew.app`. Add `--skip-tests` when you only changed the look.
+
+Updating keeps your rules and settings, because they are saved outside the app.
+
+To format the code, save your files, then run this. The style is set in `.swift-format`.
+
+```
+swift format -i -r Sources Tests
+```
 
 Don't edit anything in `.build/` or `build/`; both are generated.
 
