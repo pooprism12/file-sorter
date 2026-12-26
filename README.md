@@ -1,6 +1,6 @@
 # mew
 
-A Mac app that moves files into folders by the start of their name. `CI&AI_notes.pdf` goes to `CI&AI/`.
+A Mac app that moves files into folders by the start of their name. `TEST_notes.pdf` goes to `TEST/`.
 
 ## How to use it
 
