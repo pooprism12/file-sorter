@@ -45,12 +45,14 @@ struct MainView: View {
     // ---- right: rules as cards, then what happened
     private var rules: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack { Text("Registered directories").font(.mono(18, bold: true)).foregroundStyle(Ink.text); Spacer(); Button("Add Directory") { editing = Rule(directory: "", prefix: "") }.buttonStyle(PixelButton(main: true)) }
+            HStack { Text("Registered Directories").font(.mono(18, bold: true)).foregroundStyle(Ink.text); Spacer(); Button("Add Directory") { editing = Rule(directory: "", prefix: "") }.buttonStyle(PixelButton(main: true)) }
             if model.rules.isEmpty { empty("No rules yet. Add a directory and the prefix its files start with.") } else {
                 ScrollView { LazyVGrid(columns: [GridItem(.adaptive(minimum: 235), spacing: 12)], spacing: 12) { ForEach(model.rules) { tile($0) } }.padding(1) }
             }
         }
     }
+
+    // ----- rule tile
     private func tile(_ r: Rule) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
@@ -65,14 +67,18 @@ struct MainView: View {
             HStack { Button("Edit") { editing = r }.accessibilityLabel("Edit \(r.directory)"); Button("Remove") { removing = r }.accessibilityLabel("Remove \(r.directory)") }.buttonStyle(PixelButton())
         }.padding(12).card()
     }
+
+    // ----- activity section
     private var activity: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack { Text("Sorting activity").font(.mono(18, bold: true)).foregroundStyle(Ink.text); Spacer(); Button("Show Log") { model.showLog() }.buttonStyle(PixelButton()) }
+            HStack { Text("Sorting Activity").font(.mono(18, bold: true)).foregroundStyle(Ink.text); Spacer(); Button("Show Log") { model.showLog() }.buttonStyle(PixelButton()) }
             if model.activity.isEmpty { empty("Files appear here once sorting has started.") } else {
                 ScrollView { LazyVStack(spacing: 0) { ForEach(model.activity) { a in entry(a); if a.id != model.activity.last?.id { Divider().overlay(Ink.edge) } } }.padding(.horizontal, 14).padding(.vertical, 4) }.card()
             }
         }
     }
+    
+    // ----- activity entry
     private func entry(_ a: Activity) -> some View {
         let color = [Activity.Kind.detected: Ink.blue, .moved: Ink.green, .skipped: Ink.dim, .failed: Ink.red][a.kind]!
         return HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -88,15 +94,18 @@ struct MainView: View {
     private func empty(_ words: String) -> some View { Text(words).font(.mono()).foregroundStyle(Ink.dim).frame(maxWidth: .infinity, alignment: .leading).padding(18).card() }
 }
 
+/// folder label for full path strings
 private extension String {
     /// Only the folder's own name when this is a full path; the whole path shows on hover.
     var folderLabel: String { hasPrefix("/") ? (self as NSString).lastPathComponent : self }
 }
+
+/// sheet appearance for modal views
 private extension View {
     func sheetLook(_ width: CGFloat) -> some View { padding(24).frame(width: width).background(Ink.card).preferredColorScheme(.light).tint(Ink.rose) }
 }
 
-/// The Add Directory window; also used for editing.
+/// add directory window, also used for editing
 struct RuleEditor: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
@@ -112,7 +121,7 @@ struct RuleEditor: View {
             HStack { Spacer(); Button("Cancel") { dismiss() }.buttonStyle(PixelButton()).keyboardShortcut(.cancelAction); Button(isNew ? "Add" : "Save", action: save).buttonStyle(PixelButton(main: true)).keyboardShortcut(.defaultAction) }
         }.sheetLook(520)
     }
-    /// Opens the folder picker and puts the full path of the chosen folder into the field.
+    /// opens the folder picker and puts the full path of the chosen folder into the field.
     private func choose() {
         let panel = NSOpenPanel(); panel.canChooseDirectories = true; panel.canChooseFiles = false; panel.canCreateDirectories = true
         panel.prompt = "Choose"; panel.message = "Choose where matching files should go"
@@ -127,7 +136,7 @@ struct RuleEditor: View {
     }
 }
 
-/// Only a click on Remove removes. Return does nothing here on purpose; Escape cancels.
+/// only a click on Remove removes. Return does nothing here on purpose; Escape cancels.
 struct RemoveSheet: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
@@ -141,7 +150,7 @@ struct RemoveSheet: View {
     }
 }
 
-/// Shown on Start when matching files are already in the root folder.
+/// shown on Start when matching files are already in the root folder.
 struct PreviewSheet: View {
     @EnvironmentObject var model: AppModel
     let files: [Planned]
