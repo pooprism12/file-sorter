@@ -52,10 +52,11 @@ struct PixelSwitch: ToggleStyle {
 }
 struct PixelField: View {
     let title: String, hint: String, example: String
+    var button: String? = nil, action: () -> Void = {}
     @Binding var text: String
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
-            Text(title).font(.mono(bold: true)).foregroundStyle(Ink.text)
+            HStack { Text(title).font(.mono(bold: true)).foregroundStyle(Ink.text); if let button { Spacer(); Button(button, action: action).buttonStyle(PixelButton()) } }
             TextField(title, text: $text, prompt: Text(example).foregroundStyle(Ink.dim.opacity(0.6))).textFieldStyle(.plain).labelsHidden().font(.mono()).foregroundStyle(Ink.text).autocorrectionDisabled().padding(11).background(Block(face: Ink.page, rim: Ink.edge, shade: nil)).accessibilityLabel(title)
             Text(hint).font(.mono()).foregroundStyle(Ink.dim).fixedSize(horizontal: false, vertical: true)
         }

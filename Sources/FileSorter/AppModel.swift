@@ -2,7 +2,7 @@ import AppKit
 import SorterCore
 import SwiftUI
 
-/// Everything the interface shows, and the only place that starts and stops the watcher.
+/// everything the interface shows, and the only place that starts and stops the watcher.
 @MainActor final class AppModel: ObservableObject {
     @Published private(set) var settings = SorterSettings()
     @Published private(set) var activity: [Activity] = []
@@ -12,15 +12,25 @@ import SwiftUI
     private var store: Store?
     private var watcher: Watcher?
 
-    var root: URL? { settings.root.map { URL(fileURLWithPath: $0, isDirectory: true) } }
-    var rules: [Rule] { settings.rules }
+    var root: URL? { 
+        settings.root.map { 
+            URL(fileURLWithPath: $0, isDirectory: true) 
+        } 
+    }
+
+    var rules: [Rule] { 
+        settings.rules 
+    }
+
     var blocker: String? {
-        if root == nil { return "Choose a root folder first" }
-        return rules.contains(where: \.enabled) ? nil : "Add or turn on a rule first"
+        if root == nil { 
+            return "Choose a root folder first"
+        }
+        return rules.contains(where: \.enabled) ? nil : "Register directories with their tailored prefixes to sort"
     }
 
     init() {
-        let custom = ProcessInfo.processInfo.environment["FILESORTER_DATA"] // a separate data folder, for testing
+        let custom = ProcessInfo.processInfo.environment["FILESORTER_DATA"] //separate data folder, for testing
         let support = URL.applicationSupportDirectory, folder = custom.map { URL(fileURLWithPath: $0) } ?? support.appendingPathComponent("mew")
         if custom == nil, !FileManager.default.fileExists(atPath: folder.path) { try? FileManager.default.moveItem(at: support.appendingPathComponent("File Sorter"), to: folder) } // its earlier name
         do { let s = try Store(folder: folder); store = s; (settings, notice) = s.load(); activity = s.recent() } catch { notice = "Settings can't be saved: \(error.localizedDescription)" }

@@ -56,7 +56,7 @@ struct MainView: View {
             HStack(spacing: 10) {
                 PixelArt(name: "folder-small", scale: 1).opacity(r.enabled ? 1 : 0.45)
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(r.directory).font(.mono(bold: true)).foregroundStyle(Ink.text).lineLimit(1).truncationMode(.middle).help(r.directory)
+                    Text(r.directory.folderLabel).font(.mono(bold: true)).foregroundStyle(Ink.text).lineLimit(1).truncationMode(.middle).help(r.directory)
                     Text(r.prefix).font(.mono()).foregroundStyle(Ink.dim).lineLimit(1).truncationMode(.middle).help("Files starting with \(r.prefix)").accessibilityLabel("Prefix \(r.prefix)")
                 }
                 Spacer(minLength: 4)
@@ -88,6 +88,10 @@ struct MainView: View {
     private func empty(_ words: String) -> some View { Text(words).font(.mono()).foregroundStyle(Ink.dim).frame(maxWidth: .infinity, alignment: .leading).padding(18).card() }
 }
 
+private extension String {
+    /// Only the folder's own name when this is a full path; the whole path shows on hover.
+    var folderLabel: String { hasPrefix("/") ? (self as NSString).lastPathComponent : self }
+}
 private extension View {
     func sheetLook(_ width: CGFloat) -> some View { padding(24).frame(width: width).background(Ink.card).preferredColorScheme(.light).tint(Ink.rose) }
 }
@@ -102,15 +106,24 @@ struct RuleEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             Text(isNew ? "Add directory" : "Edit directory").font(.mono(18, bold: true)).foregroundStyle(Ink.text)
-            PixelField(title: "Directory", hint: "Folder inside the root folder. It is created if it doesn't exist.", example: "CI&AI", text: $rule.directory)
+            PixelField(title: "Directory", hint: "Where matching files go. A name without a path makes a folder inside the root folder.", example: "/Users/you/School/CI&AI", button: "Choose Folder", action: choose, text: $rule.directory)
             PixelField(title: "Prefix", hint: "Files whose name starts with this are moved. Upper and lower case matter.", example: "CI&AI_", text: $rule.prefix)
             if let problem { Text(problem).font(.mono()).foregroundStyle(Ink.red).fixedSize(horizontal: false, vertical: true) }
             HStack { Spacer(); Button("Cancel") { dismiss() }.buttonStyle(PixelButton()).keyboardShortcut(.cancelAction); Button(isNew ? "Add" : "Save", action: save).buttonStyle(PixelButton(main: true)).keyboardShortcut(.defaultAction) }
-        }.sheetLook(430)
+        }.sheetLook(520)
+    }
+    /// Opens the folder picker and puts the full path of the chosen folder into the field.
+    private func choose() {
+        let panel = NSOpenPanel(); panel.canChooseDirectories = true; panel.canChooseFiles = false; panel.canCreateDirectories = true
+        panel.prompt = "Choose"; panel.message = "Choose where matching files should go"
+        let now = Rule.clean(rule.directory); panel.directoryURL = now.hasPrefix("/") ? URL(fileURLWithPath: now, isDirectory: true) : model.root
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        rule.directory = url.path; problem = Mover.problem(withFolder: url.path, root: model.root)
     }
     private func save() {
-        var r = rule; r.directory = r.directory.trimmingCharacters(in: .whitespaces)
-        problem = r.problem(among: model.rules); if problem == nil { model.save(r); dismiss() }
+        var r = rule; r.directory = Rule.clean(r.directory)
+        problem = r.problem(among: model.rules) ?? (r.directory.hasPrefix("/") ? Mover.problem(withFolder: r.directory, root: model.root) : nil)
+        if problem == nil { model.save(r); dismiss() }
     }
 }
 
@@ -121,7 +134,7 @@ struct RemoveSheet: View {
     let rule: Rule
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Remove the rule for \(rule.directory)?").font(.mono(18, bold: true)).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+            Text("Remove the rule for \(rule.directory.folderLabel)?").font(.mono(18, bold: true)).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
             Text("The folder and the files in it stay where they are.").font(.mono()).foregroundStyle(Ink.dim)
             HStack { Spacer(); Button("Cancel") { dismiss() }.buttonStyle(PixelButton()).keyboardShortcut(.cancelAction); Button("Remove Rule") { model.remove(rule); dismiss() }.buttonStyle(PixelButton(main: true)) }.padding(.top, 8)
         }.sheetLook(390)
@@ -135,7 +148,7 @@ struct PreviewSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(files.count == 1 ? "1 file is ready to sort" : "\(files.count) files are ready to sort").font(.mono(18, bold: true)).foregroundStyle(Ink.text)
-            ScrollView { LazyVStack(alignment: .leading, spacing: 7) { ForEach(files) { f in HStack { Text(f.file).lineLimit(1).truncationMode(.middle); Spacer(); Text(f.directory).fontWeight(.semibold).foregroundStyle(Ink.rose).lineLimit(1) }.font(.mono()).foregroundStyle(Ink.text) } }.padding(12) }
+            ScrollView { LazyVStack(alignment: .leading, spacing: 7) { ForEach(files) { f in HStack { Text(f.file).lineLimit(1).truncationMode(.middle); Spacer(); Text(f.directory.folderLabel).fontWeight(.semibold).foregroundStyle(Ink.rose).lineLimit(1) }.font(.mono()).foregroundStyle(Ink.text) } }.padding(12) }
                 .frame(height: min(260, CGFloat(files.count) * 25 + 24)).background(Block(face: Ink.page, rim: Ink.edge, shade: nil))
             Text("New files are sorted from now on either way.").font(.mono()).foregroundStyle(Ink.dim)
             HStack { Button("Cancel") { model.pending = nil }.buttonStyle(PixelButton()).keyboardShortcut(.cancelAction); Spacer(); Button("Leave These") { model.begin(files) }.buttonStyle(PixelButton()); Button("Move and Start") { model.begin([]) }.buttonStyle(PixelButton(main: true)).keyboardShortcut(.defaultAction) }

@@ -26,8 +26,22 @@ public enum Mover {
         return ext.isEmpty ? "\(name) (\(n))" : "\(s.deletingPathExtension) (\(n)).\(ext)"
     }
 
-    /// Creates the destination if needed. Links are refused, because they could lead outside the root folder.
+    /// nil when `path` is a folder files can go to, otherwise the reason. A folder given by its full path is never created:
+    /// if it is missing, it was probably renamed or its disk isn't connected.
+    public static func problem(withFolder path: String, root: URL?) -> String? {
+        var folder = stat(), top = stat()
+        guard stat(path, &folder) == 0 else { return errno == ENOENT ? "The folder \(path) doesn't exist." : explain(errno, path) }
+        guard folder.st_mode & S_IFMT == S_IFDIR else { return "\(path) is not a folder." }
+        if let root, stat(root.path, &top) == 0, folder.st_dev == top.st_dev, folder.st_ino == top.st_ino { return "That is the root folder itself. Choose a different folder." }
+        return nil
+    }
+
+    /// Creates a destination inside the root if needed. Links are refused, because they could lead outside the root folder.
     private static func prepare(_ directory: String, in root: URL) throws -> URL {
+        if directory.hasPrefix("/") {
+            if let problem = problem(withFolder: directory, root: root) { throw MoveError(message: problem) }
+            return URL(fileURLWithPath: directory, isDirectory: true)
+        }
         var url = root
         for part in directory.split(separator: "/") {
             guard !part.hasPrefix(".") else { throw MoveError(message: "\(directory) is not a valid folder name.") }

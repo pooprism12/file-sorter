@@ -10,7 +10,7 @@ A Mac app that moves files into folders by the start of their name. `TEST_notes.
 
    | Field | What it is | Example |
    |---|---|---|
-   | Directory | The folder matching files go into. It is created inside the root folder if it doesn't exist. | `TEST` |
+   | Directory | Where matching files go. Click **Choose Folder** to pick it, and its full path is filled in. You can also type just a name, such as `TEST`, to use a folder inside the root folder; it is created if needed. | `/Users/you/School/TEST` |
    | Prefix | What the filename starts with. | `TEST_` |
 
 4. Click **Start**. If matching files are already there, mew lists them first:
@@ -31,6 +31,7 @@ Each rule has a switch to turn it off, plus **Edit** and **Remove**. Removing a 
 - Only files directly inside the root folder are sorted, not files in its subfolders.
 - A file is moved once it has stopped changing for about 3 seconds and no app has it open. Unfinished downloads are skipped.
 - Files that match no rule stay where they are.
+- A folder given by its full path must exist and be on the same disk as the root folder. If you rename or move it, edit the rule.
 
 ### If a file doesn't move
 

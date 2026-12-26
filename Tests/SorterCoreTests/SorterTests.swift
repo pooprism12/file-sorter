@@ -64,8 +64,23 @@ final class SorterTests: XCTestCase {
         try write("MMAI_old.txt"); let o = organizer(); o.leaveAlone = Set(try o.preview().map(\.id)); try write("MMAI_new.txt"); try settle(o)
         XCTAssertNotNil(read("MMAI_old.txt")); XCTAssertNotNil(read("MMAI/MMAI_new.txt"))
     }
+    func testFullPathOutsideTheRoot() throws {
+        let other = fm.temporaryDirectory.appendingPathComponent("other & more-\(UUID())"); try fm.createDirectory(at: other, withIntermediateDirectories: true); defer { try? fm.removeItem(at: other) }
+        let r = [Rule(directory: other.path, prefix: "MMAI_")]; XCTAssertNil(r[0].problem(among: [])); let o = organizer(r)
+        for i in 1...2 { try write("MMAI_a.pdf", "\(i)"); try settle(o) }
+        XCTAssertEqual(try String(contentsOf: other.appendingPathComponent("MMAI_a.pdf"), encoding: .utf8), "1"); XCTAssertEqual(try String(contentsOf: other.appendingPathComponent("MMAI_a (2).pdf"), encoding: .utf8), "2")
+    }
+    func testMissingFullPathAndRootItselfAreRefused() throws {
+        for d in [root.path + "/gone", root.path] {
+            try write("MMAI_x.txt"); let e = try settle(organizer([Rule(directory: d, prefix: "MMAI_")]))
+            XCTAssertEqual(e.filter { $0.kind == .failed }.count, 1, d); XCTAssertEqual(try fm.contentsOfDirectory(atPath: root.path), ["MMAI_x.txt"])
+        }
+    }
+    func testCleanPaths() {
+        XCTAssertEqual(Rule.clean(" /a/b/ "), "/a/b"); XCTAssertEqual(Rule.clean("~/x"), NSHomeDirectory() + "/x"); XCTAssertEqual(Rule.clean("CI&AI"), "CI&AI")
+    }
     func testRuleChecks() {
-        for bad in ["", " ", "../x", "/etc", "a//b", ".hidden", "a:b"] { XCTAssertNotNil(Rule(directory: bad, prefix: "p").problem(among: []), bad) }
+        for bad in ["", " ", "../x", "/", "/a/../b", "/a//b", "a//b", ".hidden", "a:b"] { XCTAssertNotNil(Rule(directory: bad, prefix: "p").problem(among: []), bad) }
         XCTAssertNil(Rule(directory: "School/CI&AI", prefix: "CI&AI_").problem(among: [])); XCTAssertNotNil(Rule(directory: "x", prefix: "MMAI_").problem(among: rules))
     }
     func testStore() throws {
