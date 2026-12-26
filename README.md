@@ -1,0 +1,75 @@
+# mew
+
+A Mac app that moves files into folders by the start of their name. `CI&AI_notes.pdf` goes to `CI&AI/`.
+
+## How to use it
+
+1. Open **mew** from Applications.
+2. Click **Choose Folder** and pick the root folder, the one you want kept tidy. If macOS asks for access, allow it.
+3. Click **Add Directory** and fill in both fields:
+
+   | Field | What it is | Example |
+   |---|---|---|
+   | Directory | The folder matching files go into. It is created inside the root folder if it doesn't exist. | `CI&AI` |
+   | Prefix | What the filename starts with. | `CI&AI_` |
+
+4. Click **Start**. If matching files are already there, mew lists them first:
+   - **Move and Start** sorts them, then watches for new files.
+   - **Leave These** leaves them alone and only sorts new files.
+   - **Cancel** does nothing.
+5. Click **Stop** to pause.
+
+Closing the window doesn't stop mew. Use the folder symbol in the menu bar to reopen, stop or quit it. After you quit and reopen mew, click **Start** again.
+
+Each rule has a switch to turn it off, plus **Edit** and **Remove**. Removing a rule never deletes the folder or its files.
+
+### How it decides
+
+- Upper and lower case matter: `mmai_` is not `MMAI_`.
+- If several prefixes match, the longest one wins.
+- If the name is already taken, the new file becomes `name (2).pdf`. Nothing is overwritten.
+- Only files directly inside the root folder are sorted, not files in its subfolders.
+- A file is moved once it has stopped changing for about 3 seconds and no app has it open. Unfinished downloads are skipped.
+- Files that match no rule stay where they are.
+
+### If a file doesn't move
+
+Look at **Sorting activity**, which shows skipped and failed files with the reason. **Show Log** shows the log file in Finder. If it says macOS denied access, check System Settings > Privacy & Security > Files and Folders.
+
+## Changing the code
+
+You need Xcode. Open this whole folder in your editor.
+
+| To change | Edit |
+|---|---|
+| Colours, font, button and card shapes | `Sources/FileSorter/Style.swift` |
+| Layout, wording, pop-up windows | `Sources/FileSorter/Views.swift` |
+| Menu bar menu, starting window size | `Sources/FileSorter/App.swift` |
+| What the buttons do | `Sources/FileSorter/AppModel.swift` |
+| How prefixes match, which names are allowed | `Sources/SorterCore/Rule.swift` |
+| How files are moved, duplicate names, error messages | `Sources/SorterCore/Mover.swift` |
+| The 3 second wait, which files count as unfinished | `Sources/SorterCore/Organizer.swift` |
+| How new files are noticed | `Sources/SorterCore/Watcher.swift` |
+| How settings and the log are saved | `Sources/SorterCore/Store.swift` |
+| Pictures, font files, app icon | `Assets/` |
+
+`Sources/FileSorter/SelfTest.swift` only drives the app in debug builds. `Tests/` checks the file handling.
+
+Quit mew, then run this in the project folder to see your changes:
+
+```
+./build.sh --install
+```
+
+It runs the tests, builds `build/mew.app` and replaces the copy in Applications. Leave out `--install` to only build. Add `--skip-tests` when you only changed the look.
+
+Don't edit anything in `.build/` or `build/`; both are generated.
+
+## Where things are saved
+
+`~/Library/Application Support/mew/` holds `settings.json` (root folder and rules) and `activity.jsonl` (the log).
+
+## Credits
+
+- Font: [Monocraft](https://github.com/IdreesInc/Monocraft), SIL Open Font License (`Assets/Monocraft-LICENSE.txt`).
+- The pixel folder was rendered with the [dotta-experiments](https://github.com/aimrdy/dotta-experiments) engine, which also inspired the look.
