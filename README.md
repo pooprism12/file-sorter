@@ -1,10 +1,12 @@
 # mew -- Ver 1
 
-A Mac app that moves files into folders by the start of their name. `TEST_notes.pdf` goes to `TEST/`.
+An app for Mac, Windows and Linux that moves files into folders by the start of their name. `TEST_notes.pdf` goes to `TEST/`.
 
 ## Installing
 
-You need a Mac with macOS 14 or later, and Xcode.
+### Mac
+
+You need macOS 14 or later, and Xcode.
 
 ```
 git clone https://github.com/pooprism12/file-sorter.git
@@ -14,9 +16,35 @@ cd file-sorter
 
 Then open **mew** from Applications.
 
+### Windows
+
+You need [Python](https://www.python.org/downloads/) 3.10 or later, and Git.
+
+```
+git clone https://github.com/pooprism12/file-sorter.git
+cd file-sorter
+py -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python mew.py
+```
+
+### Linux
+
+You need Python 3.10 or later, and Git. On Ubuntu and Debian, run `sudo apt install python3-venv libxcb-cursor0` first.
+
+```
+git clone https://github.com/pooprism12/file-sorter.git
+cd file-sorter
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python mew.py
+```
+
+On both, only the last line is needed to open mew again.
+
 ## How to use it
 
-1. Open **mew** from Applications.
+1. Open **mew**.
 2. Click **Choose Folder** and pick the root folder, the one you want kept tidy. If macOS asks for access, allow it.
 3. Click **Add Directory** and fill in both fields:
 
@@ -31,7 +59,7 @@ Then open **mew** from Applications.
    - **Cancel** does nothing.
 5. Click **Stop** to pause.
 
-Closing the window doesn't stop mew. Use the folder symbol in the menu bar to reopen, stop or quit it. After you quit and reopen mew, click **Start** again.
+Closing the window doesn't stop mew. Use the folder symbol in the menu bar to reopen, stop or quit it. After you quit and reopen mew, click **Start** again. On Windows and Linux, mew has a tray icon instead. If your Linux desktop has no tray, closing the window quits mew.
 
 Each rule has a switch to turn it off, plus **Edit** and **Remove**. Removing a rule never deletes the folder or its files.
 
@@ -51,7 +79,27 @@ Look at **Sorting activity**, which shows skipped and failed files with the reas
 
 ## Changing the code
 
-You need Xcode. Open this whole folder in your editor.
+Open this whole folder in your editor. `mew.py` checks the system with `check_system.py` and starts the right version.
+
+### Windows and Linux version (Python)
+
+| To change | Edit |
+|---|---|
+| Colours, font, button and card shapes | `desktop/style.py` |
+| Layout, wording, pop-up windows, what the buttons do | `desktop/app.py` |
+| How prefixes match, how files are moved, settings and the log | `desktop/core.py` |
+
+Reopen mew to see your changes. To check the file handling, run this with the Python from `.venv`:
+
+```
+python -m unittest desktop.test_core
+```
+
+The two versions are separate code. If you change how sorting works in one, change the other too.
+
+### Mac version (Swift)
+
+You need Xcode.
 
 | To change | Edit |
 |---|---|
@@ -88,7 +136,11 @@ Don't edit anything in `.build/` or `build/`; both are generated.
 
 ## Where things are saved
 
-`~/Library/Application Support/mew/` holds `settings.json` (root folder and rules) and `activity.jsonl` (the log).
+One folder holds `settings.json` (root folder and rules) and `activity.jsonl` (the log):
+
+- Mac: `~/Library/Application Support/mew/`
+- Windows: `%APPDATA%\mew\`
+- Linux: `~/.config/mew/`
 
 ## Credits
 
