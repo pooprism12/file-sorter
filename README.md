@@ -1,4 +1,4 @@
-# mew -- Ver 1
+# mew 
 
 An app for Mac, Windows and Linux that moves files into folders by the start of their name. `TEST_notes.pdf` goes to `TEST/`.
 
